@@ -1,5 +1,5 @@
-//! This library crate can perform a basic simulation like a pachink machine.
-//! A ball can bounce of pins as it falls down.
+//! This library crate can perform a basic simulation like a pachinko machine.
+//! A ball can bounce off pins as it falls down.
 //!
 //! # Quick Start
 //!
