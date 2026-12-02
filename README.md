@@ -98,6 +98,7 @@ loop {
 
     world.next();
     sleep(Duration::from_millis(16));
+}
 ```
 
 ## Reflection
