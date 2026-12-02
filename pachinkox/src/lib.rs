@@ -30,12 +30,12 @@
 //! ```
 
 const RANGE: f64 = 5.0;
-const RESTITUTION: f64 = 0.7;
+pub const DEFAULT_RESTITUTION: f64 = 0.7;
 pub const DEFAULT_WIDTH: f64 = 600.0;
 pub const DEFAULT_HEIGHT: f64 = 600.0;
 const LEFT_WALL: f64 = -DEFAULT_WIDTH / 2.0;
 const RIGHT_WALL: f64 = DEFAULT_WIDTH / 2.0;
-const GRAVITY_PER_TICK: f64 = -0.25;
+pub const DEFAULT_GRAVITY_PER_TICK: f64 = -0.25;
 pub const DEFAULT_BALL_RADIUS: f64 = 10.0;
 pub const DEFAULT_PIN_DENSITY: f64 = 10.0;
 const MARGIN_FROM_TOP: f64 = 50.0;
@@ -54,7 +54,15 @@ pub const PIN_RADIUS: f64 = 5.0;
 /// ```
 #[derive(Debug, Default)]
 pub struct World {
+    /// All the entities in the world.
     pub entities: Vec<Entity>,
+
+    /// A number (that should be negative) that controls change in velocity each
+    /// tick.
+    pub gravity_per_tick: f64,
+
+    /// Restitution for physics. A higher number is "bouncier".
+    pub restitution: f64,
 }
 
 impl World {
@@ -100,17 +108,25 @@ impl World {
         for (a, b) in &self.get_colliding_entities() {
             if a > b {
                 let (left, right) = self.entities.split_at_mut(*a);
-                Self::apply_collision(&mut left[*b], &mut right[0]);
+                Self::apply_collision(
+                    &mut left[*b],
+                    &mut right[0],
+                    self.restitution,
+                );
             } else if a < b {
                 let (left, right) = self.entities.split_at_mut(*b);
-                Self::apply_collision(&mut left[*a], &mut right[0]);
+                Self::apply_collision(
+                    &mut left[*a],
+                    &mut right[0],
+                    self.restitution,
+                );
             }
         }
         for entity in &mut self.entities {
             #[allow(clippy::single_match)]
             match entity {
                 Entity::Ball(ball) => {
-                    ball.next();
+                    ball.next(self.gravity_per_tick);
                 }
                 _ => (),
             }
@@ -132,31 +148,31 @@ impl World {
         v
     }
 
-    fn apply_collision(a: &mut Entity, b: &mut Entity) {
+    fn apply_collision(a: &mut Entity, b: &mut Entity, restitution: f64) {
         use Entity as E;
         #[allow(clippy::single_match)]
         match a {
             E::Ball(ball) => match b {
                 E::Ball(_) => (),
-                E::LeftWall(_) => Self::blw_phy(ball),
-                E::RightWall(_) => Self::brw_phy(ball),
-                E::Floor(_) => Self::bf_phy(ball),
-                E::Pin(_) => Self::bp_phy(ball),
+                E::LeftWall(_) => Self::blw_phy(ball, restitution),
+                E::RightWall(_) => Self::brw_phy(ball, restitution),
+                E::Floor(_) => Self::bf_phy(ball, restitution),
+                E::Pin(_) => Self::bp_phy(ball, restitution),
             },
             E::LeftWall(_) => match b {
-                E::Ball(ball) => Self::blw_phy(ball),
+                E::Ball(ball) => Self::blw_phy(ball, restitution),
                 _ => (),
             },
             E::RightWall(_) => match b {
-                E::Ball(ball) => Self::brw_phy(ball),
+                E::Ball(ball) => Self::brw_phy(ball, restitution),
                 _ => (),
             },
             E::Floor(_) => match b {
-                E::Ball(ball) => Self::bf_phy(ball),
+                E::Ball(ball) => Self::bf_phy(ball, restitution),
                 _ => (),
             },
             E::Pin(_) => match b {
-                E::Ball(ball) => Self::bp_phy(ball),
+                E::Ball(ball) => Self::bp_phy(ball, restitution),
                 _ => (),
             },
         }
@@ -203,8 +219,8 @@ impl World {
     }
 
     // Ball - LeftWall
-    fn blw_phy(b: &mut Ball) {
-        b.velocity.x = -b.velocity.x * RESTITUTION;
+    fn blw_phy(b: &mut Ball, restitution: f64) {
+        b.velocity.x = -b.velocity.x * restitution;
     }
 
     // Ball - RightWall
@@ -219,8 +235,8 @@ impl World {
     }
 
     // Ball - LeftWall
-    fn brw_phy(b: &mut Ball) {
-        b.velocity.x = -b.velocity.x * RESTITUTION;
+    fn brw_phy(b: &mut Ball, restitution: f64) {
+        b.velocity.x = -b.velocity.x * restitution;
     }
 
     // Ball - Floor
@@ -235,8 +251,8 @@ impl World {
     }
 
     // Ball - Floor
-    fn bf_phy(b: &mut Ball) {
-        b.velocity.y = -b.velocity.y * RESTITUTION;
+    fn bf_phy(b: &mut Ball, restitution: f64) {
+        b.velocity.y = -b.velocity.y * restitution;
     }
 
     // Ball - Pin
@@ -255,9 +271,9 @@ impl World {
     }
 
     // Ball - Pin
-    fn bp_phy(b: &mut Ball) {
-        b.velocity.x = -b.velocity.x * RESTITUTION;
-        b.velocity.y = -b.velocity.y * RESTITUTION;
+    fn bp_phy(b: &mut Ball, restitution: f64) {
+        b.velocity.x = -b.velocity.x * restitution;
+        b.velocity.y = -b.velocity.y * restitution;
     }
 }
 
@@ -269,6 +285,8 @@ pub struct WorldBuilder {
     left_wall: Wall,
     right_wall: Wall,
     floor: Floor,
+    gravity: f64,
+    restitution: f64,
 }
 
 impl WorldBuilder {
@@ -290,7 +308,11 @@ impl WorldBuilder {
         entities.push(Entity::RightWall(self.right_wall));
         entities.push(Entity::Floor(self.floor));
 
-        World { entities }
+        World {
+            entities,
+            gravity_per_tick: self.gravity,
+            restitution: self.restitution,
+        }
     }
 
     /// Set the density of pins. A higher value leads to more pins.
@@ -318,6 +340,20 @@ impl WorldBuilder {
     /// Set the right wall position.
     pub const fn right_wall(mut self, x: f64) -> Self {
         self.right_wall = Wall { x };
+        self
+    }
+
+    #[must_use]
+    /// Set the gravity rate.
+    pub const fn gravity(mut self, gravity: f64) -> Self {
+        self.gravity = gravity;
+        self
+    }
+
+    #[must_use]
+    /// Set the restitution.
+    pub const fn restitution(mut self, restitution: f64) -> Self {
+        self.restitution = restitution;
         self
     }
 
@@ -377,6 +413,8 @@ impl std::default::Default for WorldBuilder {
             left_wall: Wall { x: LEFT_WALL },
             right_wall: Wall { x: RIGHT_WALL },
             floor: Floor { y: -DEFAULT_HEIGHT },
+            gravity: DEFAULT_GRAVITY_PER_TICK,
+            restitution: DEFAULT_RESTITUTION,
         }
     }
 }
@@ -412,8 +450,8 @@ impl Ball {
         }
     }
 
-    pub fn next(&mut self) {
-        self.velocity.y += GRAVITY_PER_TICK;
+    pub fn next(&mut self, gravity: f64) {
+        self.velocity.y += gravity;
         self.origin.x += self.velocity.x;
         self.origin.y += self.velocity.y;
     }
@@ -521,7 +559,33 @@ mod test {
 
     #[test]
     fn test_constructor() {
-        let _ = World::new();
+        let world = World::new();
+        assert_eq!(world.gravity_per_tick, 0.0);
+        assert_eq!(world.restitution, 0.0);
+    }
+
+    #[test]
+    fn test_world_builder() {
+        let builder = WorldBuilder::default();
+        assert_eq!(builder.pin_density, DEFAULT_PIN_DENSITY);
+        assert_eq!(builder.ball, Ball::default());
+        assert_eq!(builder.left_wall, Wall { x: LEFT_WALL });
+        assert_eq!(builder.right_wall, Wall { x: RIGHT_WALL });
+        assert_eq!(builder.floor, Floor { y: -DEFAULT_HEIGHT });
+        assert_eq!(builder.gravity, DEFAULT_GRAVITY_PER_TICK);
+        assert_eq!(builder.restitution, DEFAULT_RESTITUTION);
+
+        let world = World::builder()
+            .pin_density(DEFAULT_PIN_DENSITY)
+            .left_wall(LEFT_WALL)
+            .right_wall(RIGHT_WALL)
+            .floor(-DEFAULT_HEIGHT)
+            .gravity(DEFAULT_GRAVITY_PER_TICK)
+            .restitution(DEFAULT_RESTITUTION)
+            .build();
+
+        assert_eq!(world.gravity_per_tick, DEFAULT_GRAVITY_PER_TICK);
+        assert_eq!(world.restitution, DEFAULT_RESTITUTION);
     }
 
     #[test]
