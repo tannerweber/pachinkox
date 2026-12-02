@@ -5,7 +5,7 @@ use raylib::prelude::*;
 
 const WALL_HEIGHT: i32 = 999;
 const FRAMETIME: u64 = 16;
-const END: f64 = -600.0;
+const END: f64 = -pachinkox::DEFAULT_HEIGHT + 5.0;
 const KEY_QUIT: char = 'q';
 const KEY_RESTART: char = 'r';
 const KEY_DROP_BALL: char = ' ';

@@ -31,13 +31,13 @@
 
 const RANGE: f64 = 5.0;
 const RESTITUTION: f64 = 0.7;
-const WIDTH: f64 = 600.0;
-const HEIGHT: f64 = 600.0;
-const LEFT_WALL: f64 = -WIDTH / 2.0;
-const RIGHT_WALL: f64 = WIDTH / 2.0;
+pub const DEFAULT_WIDTH: f64 = 600.0;
+pub const DEFAULT_HEIGHT: f64 = 600.0;
+const LEFT_WALL: f64 = -DEFAULT_WIDTH / 2.0;
+const RIGHT_WALL: f64 = DEFAULT_WIDTH / 2.0;
 const GRAVITY_PER_TICK: f64 = -0.25;
-const DEFAULT_BALL_RADIUS: f64 = 10.0;
-const DEFAULT_PIN_DENSITY: f64 = 10.0;
+pub const DEFAULT_BALL_RADIUS: f64 = 10.0;
+pub const DEFAULT_PIN_DENSITY: f64 = 10.0;
 const MARGIN_FROM_TOP: f64 = 50.0;
 pub const PIN_RADIUS: f64 = 5.0;
 
@@ -376,7 +376,7 @@ impl std::default::Default for WorldBuilder {
             ball: Ball::default(),
             left_wall: Wall { x: LEFT_WALL },
             right_wall: Wall { x: RIGHT_WALL },
-            floor: Floor { y: -HEIGHT },
+            floor: Floor { y: -DEFAULT_HEIGHT },
         }
     }
 }
