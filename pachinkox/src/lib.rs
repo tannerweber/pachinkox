@@ -29,7 +29,7 @@
 //! }
 //! ```
 
-const RANGE: f64 = 1.0;
+const RANGE: f64 = 5.0;
 const RESTITUTION: f64 = 0.7;
 const WIDTH: f64 = 600.0;
 const HEIGHT: f64 = 600.0;
