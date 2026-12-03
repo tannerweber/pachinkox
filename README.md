@@ -4,7 +4,7 @@ Tanner Weber 2026
 
 Basic simulation of a pachinko machine in rust.
 
-[![Video of simulation(https://raw.githubusercontent.com/tannerweber/pachinkox/main/screenshot.png)](https://raw.githubusercontent.com/tannerweber/pachinkox/main/VIDEO.mp4)
+[![Video of simulation](https://raw.githubusercontent.com/tannerweber/pachinkox/main/screenshot.png)](https://raw.githubusercontent.com/tannerweber/pachinkox/main/VIDEO.mov)
 
 _Video of the GUI app running the simulation._
 
