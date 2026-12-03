@@ -8,6 +8,10 @@ Basic simulation of a pachinko machine in rust.
 
 _Screenshot of the GUI app running the simulation._
 
+![Video of GUI app runnning simulation](./VIDEO.mov)
+
+_Video of the GUI app running the simulation._
+
 ## What This Does and How It Works
 
 This repository contains a rust library crate and binary crate for the
