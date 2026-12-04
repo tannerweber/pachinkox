@@ -69,8 +69,8 @@ cargo fmt && cargo clippy && cargo test
 
 Testing is difficult because much of the code is physics simulation dealing
 with floats, and the simulation is something I constantly tweaked.
-I focused on testing some helper functions for calculating physics like the
-distance between points. I also tested the constructors to make sure they
+I focused on unit tests for some helper functions for calculating physics like the
+distance between points. I also made tests for the constructors to make sure they
 produced the expected `World`.
 
 ## Example
@@ -122,7 +122,7 @@ to test the library's interface again.
 ## Acknowledgments
 
 I was inspired by
-[this video](https://www.youtube.com/watch?v=nXrEX6j-Mws&pp=ygUMZ2FtZSBwaHlzaWNz)
+[this video](https://www.youtube.com/watch?v=nXrEX6j-Mws)
 and used its math concepts.
 
 ## License
